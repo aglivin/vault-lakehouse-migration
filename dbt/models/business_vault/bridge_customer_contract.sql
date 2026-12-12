@@ -13,16 +13,6 @@ with customer_contract as (
         contract_master.master_contract_hk
 ),
 
-contract_status as (
-    select
-        master.master_contract_hk,
-        sts.load_datetime,
-        sts.status
-    from {{ ref('sts_contract') }} as sts
-    inner join {{ ref('bv_contract_master') }} as master
-        on sts.contract_hk = master.contract_hk
-),
-
 status_as_of as (
     select
         customer_contract.master_customer_hk,
@@ -41,7 +31,7 @@ status_as_of as (
         on
             cast(customer_contract.first_load_datetime as date)
             <= as_of_dates.as_of_date
-    left join contract_status
+    left join {{ ref('bv_contract_status') }} as contract_status
         on
             customer_contract.master_contract_hk
             = contract_status.master_contract_hk

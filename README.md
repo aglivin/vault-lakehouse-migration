@@ -51,8 +51,9 @@ Hub, link and mart numbers measured on `snowflake_dev` after load date 2026-01-0
 | Links | customer-contract 4153, contract-meter 4153, contract-invoice 7612, invoice-tariff 7612 | `dbt/analyses/vault_row_counts.sql` |
 | Mart vs expected totals | 4421 invoices, net total 461626.22, equal on `snowflake_dev` and `databricks_dev` | `dbt/analyses/mart_vs_expected_totals.sql`, table in [`docs/migration.md`](docs/migration.md#result) |
 | Snowflake vs Databricks | 0 differences in 35 tables (snapshot taken before the star-schema PRs, see Known limits) | `scripts/compare_recon.py` on `data/recon/*.json` |
-| dbt models | 72 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type model \| wc -l` |
-| dbt tests | 226 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type test \| wc -l` |
+| Active contracts | 1851, equal to the expected total, measured on Snowflake | `dbt/tests/assert_mart_matches_expected_totals.sql` |
+| dbt models | 73 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type model \| wc -l` |
+| dbt tests | 231 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type test \| wc -l` |
 
 ## How it is built
 
@@ -130,7 +131,7 @@ How AI tooling was used: [`docs/ai-notes.md`](docs/ai-notes.md).
 | `data_generator/` | Synthetic sources: Billing v1/v2, CRM v1/v2, CDC changes, expected totals | [`world.py`](data_generator/world.py) |
 | `dbt/models/staging` | Staging views per source system | [`stg_crm_v1__customers.sql`](dbt/models/staging/crm_v1/stg_crm_v1__customers.sql) |
 | `dbt/models/raw_vault` | Hubs, links, same-as links, satellites | [`hub_customer.sql`](dbt/models/raw_vault/hubs/hub_customer.sql) |
-| `dbt/models/business_vault` | Master models, PIT and bridge tables | [`bv_customer_master.sql`](dbt/models/business_vault/bv_customer_master.sql) |
+| `dbt/models/business_vault` | Master models, contract status, PIT and bridge tables | [`bv_customer_master.sql`](dbt/models/business_vault/bv_customer_master.sql) |
 | `dbt/models/marts` | Star schema and data products with contracts and exposures | [`fct_invoice_line.sql`](dbt/models/marts/core/fct_invoice_line.sql) |
 | `dbt/models/recon` | Per-table stats for platform comparison | [`recon__table_stats.sql`](dbt/models/recon/recon__table_stats.sql) |
 | `dbt/models/perf` | Incremental strategy probe, disabled by default | [`perf_invoice_line_incremental.sql`](dbt/models/perf/perf_invoice_line_incremental.sql) |
@@ -150,11 +151,11 @@ How AI tooling was used: [`docs/ai-notes.md`](docs/ai-notes.md).
 |---|---|---|---|
 | Staging | `dbt/models/staging` | 21 | Views over raw tables for Billing v1/v2 and CRM v1/v2, with hash keys and hashdiffs |
 | Raw vault | `dbt/models/raw_vault` | 31 | 5 hubs, 4 links, 4 non-historised links (contact, payment), 5 same-as links, satellites, effectivity and status tracking |
-| Business vault | `dbt/models/business_vault` | 7 | One master model per entity, PIT and bridge tables |
+| Business vault | `dbt/models/business_vault` | 8 | One master model per entity, contract status, PIT and bridge tables |
 | Marts | `dbt/models/marts` | 12 | Star schema and four data products: billing, sales, tax, call centre |
 | Recon | `dbt/models/recon` | 1 | `recon__table_stats`, one row per table, used to compare platforms |
 | Perf | `dbt/models/perf` | 0 | `perf_invoice_line_incremental`, disabled unless `perf_strategy` is set |
-| Total | `dbt/models` | 72 | |
+| Total | `dbt/models` | 73 | |
 
 Source of the counts, run once per layer (here `marts`):
 

@@ -13,3 +13,5 @@ airflow/.astro/
 dbt/.user.yml
 data/out/
 data/out_perf/
+CLAUDE.md
+.claude/

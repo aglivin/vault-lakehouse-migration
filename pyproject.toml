@@ -1,6 +1,11 @@
 [project]
 name = "vault-lakehouse-migration"
 version = "0.1.0"
+description = "Data Vault 2.0 with dbt and Airflow, migrated from Snowflake to Databricks"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Andrei Glivinschi" }]
 requires-python = ">=3.12"
 dependencies = [
     "dbt-core>=1.12.6",

@@ -15,14 +15,15 @@ permissions:
 jobs:
   build-prod:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: prod
     env:
       DBT_PROJECT_DIR: dbt
       DBT_PROFILES_DIR: dbt
       DBT_TARGET: snowflake_prod
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync
       - run: uv run dbt deps
       - name: Build prod one load date at a time
@@ -51,13 +52,14 @@ jobs:
         run: |
           cp dbt/target/index.html dbt/target/catalog.json dbt/target/manifest.json docs/overview.html "$RUNNER_TEMP/site/"
           cp -r docs/site "$RUNNER_TEMP/site/site"
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: ${{ runner.temp }}/site
 
   publish-docs:
     needs: build-prod
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       pages: write
       id-token: write
@@ -65,6 +67,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

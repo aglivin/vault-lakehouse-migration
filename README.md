@@ -217,7 +217,7 @@ A 5-minute tour:
 5. [Airflow DAGs](docs/airflow.md): asset scheduling, alerts, backfill ([graph](docs/img/airflow_graph.png)).
 6. [CI](.github/workflows/ci.yml): lint, slim build against the prod manifest, attribution check.
 
-A spoken version of this tour: [`docs/walkthrough.md`](docs/walkthrough.md). How AI tooling was used: [`docs/ai-notes.md`](docs/ai-notes.md).
+How AI tooling was used: [`docs/ai-notes.md`](docs/ai-notes.md).
 
 ## Repository map
 
@@ -435,7 +435,7 @@ uv run dbt ls --project-dir dbt --profiles-dir dbt --target snowflake_dev --reso
 
 ## Roadmap
 
-52 of 54 items done. The two open items are listed under [Known limits](#known-limits).
+51 of 53 items done. The two open items are listed under [Known limits](#known-limits).
 
 <details>
 <summary>Show all phases</summary>
@@ -522,7 +522,14 @@ uv run dbt ls --project-dir dbt --profiles-dir dbt --target snowflake_dev --reso
 ### Phase 9 — Show and tell
 
 - [x] Architecture diagram
-- [x] 5-minute walkthrough script: business problem → vault → change of source → migration → CI/CD
 - [x] Short notes on how Claude Code was used, and where it was wrong
 
 </details>
+
+## Third-party content
+
+The license covers the files in this repository. It does not cover the packages that the project installs (`automate_dv`, `dbt_utils`, dbt, Airflow) or the dbt docs pages that dbt generates for GitHub Pages.
+
+## Author and license
+
+Created by Andrei Glivinschi ([@aglivin](https://github.com/aglivin)). The code and the documentation are open under the [MIT License](LICENSE): you can use and change them, but the copyright notice with the author name must stay in every copy.

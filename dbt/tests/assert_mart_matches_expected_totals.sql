@@ -9,6 +9,10 @@ required_metrics as (
     select 'invoiced_net_total' as metric
     union all
     select 'invoice_count' as metric
+    union all
+    select 'active_contracts' as metric
+    union all
+    select 'customer_count' as metric
 ),
 
 mart_totals as (
@@ -21,6 +25,17 @@ mart_totals as (
         'invoice_count' as metric,
         cast(count(distinct invoice_no) as decimal(18, 2)) as mart_value
     from {{ ref('fct_invoice_line') }}
+    union all
+    select
+        'active_contracts' as metric,
+        cast(count(*) as decimal(18, 2)) as mart_value
+    from {{ ref('dim_contract') }}
+    where status = 'active' and not is_deleted
+    union all
+    select
+        'customer_count' as metric,
+        cast(count(distinct customer_no) as decimal(18, 2)) as mart_value
+    from {{ ref('dim_customer') }}
 )
 
 select

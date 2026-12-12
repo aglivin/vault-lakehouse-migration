@@ -404,9 +404,10 @@ Hub, link and mart numbers measured on `snowflake_dev` after load date 2026-01-0
 | Hubs | customer 4204, contract 4153, meter 4204, invoice 7612, tariff 12 | `dbt/analyses/vault_row_counts.sql` |
 | Links | customer-contract 4153, contract-meter 4153, contract-invoice 7612, invoice-tariff 7612 | `dbt/analyses/vault_row_counts.sql` |
 | Mart vs expected totals | 4421 invoices, net total 461626.22, equal on `snowflake_dev` and `databricks_dev` | `dbt/analyses/mart_vs_expected_totals.sql`, table in [`docs/migration.md`](docs/migration.md#result) |
+| Active contracts | 1851, equal to the expected total, measured on Snowflake | `dbt/tests/assert_mart_matches_expected_totals.sql` |
 | Snowflake vs Databricks | 0 differences in 35 tables (snapshot taken before the star-schema PRs, see Known limits) | `scripts/compare_recon.py` on `data/recon/*.json` |
-| dbt models | 72 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type model \| wc -l` |
-| dbt tests | 226 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type test \| wc -l` |
+| dbt models | 73 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type model \| wc -l` |
+| dbt tests | 231 | `uv run dbt ls --project-dir dbt --profiles-dir dbt --resource-type test \| wc -l` |
 
 ## Layers
 
@@ -414,11 +415,11 @@ Hub, link and mart numbers measured on `snowflake_dev` after load date 2026-01-0
 |---|---|---|---|
 | Staging | `dbt/models/staging` | 21 | Views over raw tables for Billing v1/v2 and CRM v1/v2, with hash keys and hashdiffs |
 | Raw vault | `dbt/models/raw_vault` | 31 | 5 hubs, 4 links, 4 non-historised links (contact, payment), 5 same-as links, satellites, effectivity and status tracking |
-| Business vault | `dbt/models/business_vault` | 7 | One master model per entity, PIT and bridge tables |
+| Business vault | `dbt/models/business_vault` | 8 | One master model per entity, contract status, PIT and bridge tables |
 | Marts | `dbt/models/marts` | 12 | Star schema and four data products: billing, sales, tax, call centre |
 | Recon | `dbt/models/recon` | 1 | `recon__table_stats`, one row per table, used to compare platforms |
 | Perf | `dbt/models/perf` | 0 | `perf_invoice_line_incremental`, disabled unless `perf_strategy` is set |
-| Total | `dbt/models` | 72 | |
+| Total | `dbt/models` | 73 | |
 
 Source of the counts, run once per layer (here `marts`):
 

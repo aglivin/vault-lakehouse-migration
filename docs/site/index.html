@@ -96,8 +96,8 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:24px 16px;borde
 <h1>One warehouse, two platforms, one pipeline</h1>
 <p class="lead">A Data Vault 2.0 warehouse for a fictional energy utility. One dbt project builds it on Snowflake and on Databricks. Airflow runs it daily. GitHub Actions tests and deploys it. Click any box, or press Step to follow one day.</p>
 <div class="chips">
-<div class="chip"><b>72</b><span>dbt models</span></div>
-<div class="chip"><b>226</b><span>dbt tests</span></div>
+<div class="chip"><b>73</b><span>dbt models</span></div>
+<div class="chip"><b>231</b><span>dbt tests</span></div>
 <div class="chip"><b>4421</b><span>invoices in the marts</span></div>
 <div class="chip"><b>461626.22</b><span>net total, same on both platforms</span></div>
 <div class="chip"><b>0 differences</b><span>in 35 compared tables</span></div>
@@ -126,7 +126,7 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:24px 16px;borde
 <div class="links">
 <a href="data-flow.html"><b>Data flow &rarr;</b><span>Bronze to gold with real tables and a step simulator: new customer, address change, duplicate file, delete, new source system.</span></a>
 <a href="platform.html"><b>Platform &rarr;</b><span>Airflow assets and backfill, slim CI and deploy, and the Snowflake to Databricks migration.</span></a>
-<a href="../index.html"><b>dbt docs &rarr;</b><span>Lineage and column descriptions for all 72 models.</span></a>
+<a href="../index.html"><b>dbt docs &rarr;</b><span>Lineage and column descriptions for all 73 models.</span></a>
 </div>
 </main>
 <footer>All data is synthetic. Numbers come from queries and scripts in the repository. <a href="https://github.com/aglivin/vault-lakehouse-migration">Source on GitHub</a></footer>
@@ -231,7 +231,7 @@ footer{text-align:center;color:var(--mut);font-size:15px;padding:24px 16px;borde
   var steps = [
     {t: "A developer opens a pull request", n: ["gh-pr"], e: [], what: "A small PR is opened from a branch. One logical step per PR.", why: "Nothing reaches main without CI.", f: ".github/workflows/ci.yml"},
     {t: "CI checks run", n: ["gh-pr", "gh-ci"], e: ["gh-1"], what: "sqlfluff lints the models, dbt parse checks the project, pytest runs the script tests.", why: "Cheap checks fail first, before any warehouse time is spent.", f: ".github/workflows/ci.yml"},
-    {t: "dbt-slim builds only what changed", n: ["gh-ci", "gh-slim", "sf-lane"], e: ["gh-2"], what: "state:modified+ with defer builds the changed models and their children in schema ci_pr_N on Snowflake, one load date at a time.", why: "A PR is tested on real data without rebuilding all 72 models.", f: ".github/workflows/ci.yml"},
+    {t: "dbt-slim builds only what changed", n: ["gh-ci", "gh-slim", "sf-lane"], e: ["gh-2"], what: "state:modified+ with defer builds the changed models and their children in schema ci_pr_N on Snowflake, one load date at a time.", why: "A PR is tested on real data without rebuilding all 73 models.", f: ".github/workflows/ci.yml"},
     {t: "The PR is merged", n: ["gh-slim", "gh-merge"], e: ["gh-3"], what: "CI is green, the PR is merged into main.", why: "main always equals what is deployed.", f: ".github/workflows/deploy.yml"},
     {t: "Deploy builds production", n: ["gh-merge", "gh-deploy", "sf-lane"], e: ["gh-4"], what: "The deploy workflow builds snowflake_prod, one load date at a time, from 2026-01-01 to 2026-01-05.", why: "Incremental models see the dates in order, as in production.", f: ".github/workflows/deploy.yml"},
     {t: "dbt docs and the manifest go to Pages", n: ["gh-deploy", "gh-docs"], e: ["gh-5"], what: "dbt docs generate runs, and the site with manifest.json is published.", why: "The next PR defers to this manifest, and readers get the lineage.", f: ".github/workflows/deploy.yml"},

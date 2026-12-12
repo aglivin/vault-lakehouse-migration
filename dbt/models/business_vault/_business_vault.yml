@@ -64,6 +64,28 @@ models:
               arguments:
                 to: ref('hub_meter')
                 field: meter_hk
+  - name: bv_contract_status
+    description: Status history per master contract. Takes every sts_contract row and adds a D at the v2 cut-over for a contract that was active in v1 and is missing in the first v2 snapshot. Contracts that were already terminated and not migrated keep their v1 status.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [master_contract_hk, load_datetime]
+    columns:
+      - name: master_contract_hk
+        data_tests:
+          - not_null
+          - relationships:
+              config:
+                tags: [cross_layer]
+              arguments:
+                to: ref('hub_contract')
+                field: contract_hk
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [I, U, D]
   - name: pit_customer
     description: Point in time. One row per master customer and as-of date, with the latest v1 and v2 satellite load date at or before that date.
     data_tests:
@@ -88,7 +110,7 @@ models:
                 to: ref('as_of_dates')
                 field: as_of_date
   - name: bridge_customer_contract
-    description: Bridge. One row per master customer, master contract and as-of date, from the first load of their link. A contract is left out for the as-of dates on which its latest sts_contract status is D (deleted at the source). eff_sat_customer_contract is not used, because it reads v1 contracts only.
+    description: Bridge. One row per master customer, master contract and as-of date, from the first load of their link. A contract is left out for the as-of dates on which its latest bv_contract_status is D (deleted at the source). eff_sat_customer_contract is not used, because it reads v1 contracts only.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

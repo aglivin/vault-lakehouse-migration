@@ -148,7 +148,7 @@ footer{margin-top:70px;color:var(--mut);font-size:16px;border-top:1px solid var(
 <div class="facts">
 <div class="fact k-sf"><b>0</b><span>differences in 35 tables (Snowflake vs Databricks, <code>data/recon</code>)</span></div>
 <div class="fact k-mart"><b>4421</b><span>invoices, net total 461626.22, equal on both targets</span></div>
-<div class="fact k-hub"><b>72 / 226</b><span>dbt models and tests</span></div>
+<div class="fact k-hub"><b>73 / 231</b><span>dbt models and tests</span></div>
 <div class="fact k-af"><b>14 days</b><span>rollback window, Snowflake loads keep running</span></div>
 </div>
 </section>
@@ -261,7 +261,7 @@ const migration={
   id:'migration',H:560,
   bands:[],
   nodes:[
-    N('models',400,20,300,70,'dbt models (72)','no if target.type','hub','dbt/models','The same SQL for both platforms. Where behaviour differs, the model calls a macro.'),
+    N('models',400,20,300,70,'dbt models (73)','no if target.type','hub','dbt/models','The same SQL for both platforms. Where behaviour differs, the model calls a macro.'),
     N('disp',350,130,400,70,'adapter.dispatch macros','month_trunc, hex_key, copy_into_raw','hub','dbt/macros/compat','Each macro picks the SQL by adapter: snowflake__, databricks__ or default__.'),
     N('sfb',40,245,300,70,'dbt build  snowflake_dev','key-pair auth','sf','dbt/profiles.yml','Builds the project one load date at a time on Snowflake.'),
     N('dbb',760,245,300,70,'dbt build  databricks_dev','Unity Catalog vdwh_dev, Delta','db','dbt/profiles.yml','Builds the same project on Databricks, Delta tables in the catalog vdwh_dev.'),

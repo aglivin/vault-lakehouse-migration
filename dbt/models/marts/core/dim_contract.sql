@@ -54,15 +54,13 @@ contract_customer as (
 
 contract_status as (
     select
-        master.master_contract_hk,
-        sts.status
-    from {{ ref('sts_contract') }} as sts
-    inner join {{ ref('bv_contract_master') }} as master
-        on sts.contract_hk = master.contract_hk
+        master_contract_hk,
+        status
+    from {{ ref('bv_contract_status') }}
     qualify
         row_number() over (
-            partition by master.master_contract_hk
-            order by sts.load_datetime desc
+            partition by master_contract_hk
+            order by load_datetime desc
         ) = 1
 ),
 

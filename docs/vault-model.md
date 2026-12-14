@@ -2,7 +2,7 @@
 
 Hubs hold business keys. Links hold relationships. Satellites hold history. Names are the real dbt models.
 
-![Vault model: hubs, links, satellites and business vault](architecture-vault-model.drawio.svg)
+[![Vault model: hubs, links, satellites and business vault](diagrams/vault-model.svg)](diagrams/vault-model.svg?raw=true)
 
 Not drawn: the non-historised links `nhl_contact_crm_v1`, `nhl_contact_crm_v2`, `nhl_payment_billing_v1` and `nhl_payment_billing_v2`.
 
@@ -11,7 +11,17 @@ Not drawn: the non-historised links `nhl_contact_crm_v1`, `nhl_contact_crm_v2`, 
 
 From 2026-01-04 (dbt var `cutover_date`) the data comes from Billing v2 and CRM v2. Details and numbers: [`docs/source-change.md`](source-change.md).
 
-![Source change and migration timeline](architecture-change-migration.drawio.svg)
+[![Source change and migration timeline](diagrams/migration.svg)](diagrams/migration.svg?raw=true)
+
+| Layer | Before (v1) | After (v2) | Result for consumers |
+|---|---|---|---|
+| Raw | `raw.billing_v1__*`, `raw.crm_v1__*` | new `raw.billing_v2__*`, `raw.crm_v2__*`, key_map; v1 raw gets no new rows | history kept |
+| Staging | `stg_billing_v1__*`, `stg_crm_v1__*` | new `stg_billing_v2__*`, `stg_crm_v2__*`, `stg_*__key_map` | same hub key columns |
+| Hubs and links | read v1 staging | same hubs and links also read v2 staging | no new hubs |
+| Same-as links | none | `sal_*` from key_map: v1 key and v2 key of one entity | keys never rewritten |
+| Satellites | `sat_*_v1`, `sts_contract` | `sat_*_v2`; v1 satellites closed; `sts_contract` reads v2 | history unbroken |
+| Business vault | `bv_*_master` = hub key | v1 key is master for a v2 key with a `sal_*` row | one key per entity |
+| Marts | `fct_invoice_line`, `dim_tariff` | read v1 and v2 satellites through master keys | same columns and grain |
 
 ```mermaid
 flowchart LR
@@ -39,21 +49,21 @@ flowchart LR
     S2 --> BV
     HUB --> BV
     BV --> MART
-    classDef stg fill:#ffffff,stroke:#92400e,color:#111827
-    classDef hub fill:#dbeafe,stroke:#2563eb,color:#111827
-    classDef link fill:#dcfce7,stroke:#16a34a,color:#111827
-    classDef sat fill:#fef9c3,stroke:#ca8a04,color:#111827
-    classDef bv fill:#e5e7eb,stroke:#4b5563,color:#111827
-    classDef mart fill:#fde68a,stroke:#b45309,color:#111827
+    classDef stg fill:#f4f6f8,stroke:#90a0b4,color:#1e2540
+    classDef hub fill:#edf4fc,stroke:#4c8edf,color:#1e2540
+    classDef link fill:#eaf7fb,stroke:#30add6,color:#1e2540
+    classDef sat fill:#f4f6f8,stroke:#90a0b4,color:#1e2540
+    classDef bv fill:#f0f2fc,stroke:#6d7cdf,color:#1e2540
+    classDef mart fill:#fdf8ec,stroke:#e7b643,color:#1e2540
     class B1,B2,KM stg
     class HUB hub
     class SAL link
     class S1,S2 sat
     class BV bv
     class MART mart
-    style V1 fill:#fff7ed,stroke:#92400e,color:#111827
-    style V2 fill:#fff7ed,stroke:#92400e,color:#111827
-    linkStyle default stroke:#6b7280,stroke-width:2px
+    style V1 fill:#f7f8fc,stroke:#dfe3ef,color:#1e2540
+    style V2 fill:#f7f8fc,stroke:#dfe3ef,color:#1e2540
+    linkStyle default stroke:#8a93ad,stroke-width:2px
 ```
 
 </details>
@@ -73,15 +83,15 @@ flowchart LR
     L --> W["Rollback window 14 days<br/>Snowflake loads continue, recon daily"]
     W --> E["Stop Snowflake loads<br/>keep a final export"]
     W -. "recon difference, failed build or wrong numbers" .-> B["Rollback<br/>consumers back to Snowflake"]
-    classDef dbx fill:#fee2e2,stroke:#dc2626,color:#111827
-    classDef sat fill:#fef9c3,stroke:#ca8a04,color:#111827
-    classDef af fill:#e0e7ff,stroke:#4f46e5,color:#111827
-    classDef mart fill:#fde68a,stroke:#b45309,color:#111827
+    classDef dbx fill:#fdf3ee,stroke:#ee8a54,color:#1e2540
+    classDef sat fill:#f4f6f8,stroke:#90a0b4,color:#1e2540
+    classDef af fill:#fcf3f4,stroke:#e08795,color:#1e2540
+    classDef mart fill:#fdf8ec,stroke:#e7b643,color:#1e2540
     class P,C,E,W mart
     class R,G sat
     class F,B dbx
     class L af
-    linkStyle default stroke:#6b7280,stroke-width:2px
+    linkStyle default stroke:#8a93ad,stroke-width:2px
 ```
 
 </details>
@@ -103,13 +113,13 @@ flowchart LR
         BP["build-prod<br/>build one load date at a time<br/>dbt docs generate"] --> PD["publish-docs<br/>GitHub Pages"]
     end
     PD -. "manifest.json" .-> FET
-    classDef gh fill:#f3f4f6,stroke:#111827,color:#111827
-    classDef prod fill:#fde68a,stroke:#b45309,color:#111827
+    classDef gh fill:#f0f1f3,stroke:#677284,color:#1e2540
+    classDef prod fill:#fdf8ec,stroke:#e7b643,color:#1e2540
     class CH,SL,NA,WAIT,FET gh
     class BP,PD prod
-    style PRF fill:#ffffff,stroke:#111827,color:#111827
-    style MN fill:#fffbeb,stroke:#b45309,color:#111827
-    linkStyle default stroke:#6b7280,stroke-width:2px
+    style PRF fill:#f7f8fc,stroke:#dfe3ef,color:#1e2540
+    style MN fill:#f7f8fc,stroke:#dfe3ef,color:#1e2540
+    linkStyle default stroke:#8a93ad,stroke-width:2px
 ```
 
 </details>
@@ -129,13 +139,13 @@ flowchart LR
     subgraph TRF["DAG vdwh_transform"]
         RLD["resolve_load_date"] --> SEED["dbt_seed"] --> ST["staging"] --> RV["raw_vault"] --> BV["business_vault"] --> MA["marts"] --> XT["cross_layer_tests"]
     end
-    classDef af fill:#e0e7ff,stroke:#4f46e5,color:#111827
-    classDef asset fill:#ffffff,stroke:#4f46e5,stroke-width:3px,color:#111827
+    classDef af fill:#fcf3f4,stroke:#e08795,color:#1e2540
+    classDef asset fill:#f3f3fc,stroke:#8b85de,color:#1e2540
     class LRAW,WAIT,PUB,RLD,SEED,ST,RV,BV,MA,XT af
     class AST asset
-    style ING fill:#eef2ff,stroke:#4f46e5,color:#111827
-    style TRF fill:#eef2ff,stroke:#4f46e5,color:#111827
-    linkStyle default stroke:#6b7280,stroke-width:2px
+    style ING fill:#f7f8fc,stroke:#dfe3ef,color:#1e2540
+    style TRF fill:#f7f8fc,stroke:#dfe3ef,color:#1e2540
+    linkStyle default stroke:#8a93ad,stroke-width:2px
 ```
 
 The four layer nodes are Cosmos task groups with one task per dbt model. `wait_for_idle_transform` holds the next event until the previous transform run ends, so each run gets one load date.

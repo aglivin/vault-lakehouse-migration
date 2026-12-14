@@ -1,0 +1,34 @@
+{
+  "options": {"prefix": "vaultmodel", "title": "Vault model", "description": "Hubs hold keys, links hold relationships, satellites hold history.", "legend": {"kinds": [["sap", "Hub"], ["share", "Link"], ["silver", "Satellite"], ["mv", "Business vault"]]}},
+  "lanes": [
+    {"id": "a", "title": "CUSTOMER", "sub": ["CRM"], "width": 250},
+    {"id": "b", "title": "CONTRACT", "sub": ["Billing"], "width": 265},
+    {"id": "c", "title": "METER", "sub": ["Billing"], "width": 200},
+    {"id": "d", "title": "INVOICE", "sub": ["Billing"], "width": 255},
+    {"id": "e", "title": "TARIFF", "sub": ["Billing"], "width": 250},
+    {"id": "f", "title": "BUSINESS VAULT", "sub": ["reads the raw vault"], "width": 230}
+  ],
+  "nodes": [
+    {"id": "as", "lane": "a", "kind": "silver", "badge": "SATELLITE", "title": "Customer details, phones", "sub": ["sat_customer_details_crm_v1", "sat_customer_details_crm_v2", "sat_customer_phone_ma"]},
+    {"id": "ah", "lane": "a", "kind": "sap", "badge": "HUB", "title": "Customer", "sub": ["hub_customer"]},
+    {"id": "al", "lane": "a", "kind": "share", "badge": "LINK", "title": "Customer to contract", "sub": ["link_customer_contract", "eff_sat_customer_contract"]},
+    {"id": "bs", "lane": "b", "kind": "silver", "badge": "SATELLITE", "title": "Contract details, status", "sub": ["sat_contract_details_billing_v1", "sat_contract_details_billing_v2", "sts_contract"]},
+    {"id": "bh", "lane": "b", "kind": "sap", "badge": "HUB", "title": "Contract", "sub": ["hub_contract"]},
+    {"id": "bl", "lane": "b", "kind": "share", "badge": "LINK", "title": "Contract to meter, invoice", "sub": ["link_contract_meter", "link_contract_invoice"]},
+    {"id": "ch", "lane": "c", "kind": "sap", "badge": "HUB", "title": "Meter", "sub": ["hub_meter", "~no satellite"], "alignWith": "bh"},
+    {"id": "ds", "lane": "d", "kind": "silver", "badge": "SATELLITE", "title": "Invoice header and lines", "sub": ["sat_invoice_details_billing_*", "sat_invoice_line_billing_*", "~v1 and v2"]},
+    {"id": "dh", "lane": "d", "kind": "sap", "badge": "HUB", "title": "Invoice", "sub": ["hub_invoice"], "alignWith": "bh"},
+    {"id": "dl", "lane": "d", "kind": "share", "badge": "LINK", "title": "Invoice to tariff", "sub": ["link_invoice_tariff"]},
+    {"id": "es", "lane": "e", "kind": "silver", "badge": "SATELLITE", "title": "Tariff details", "sub": ["sat_tariff_details_billing_v1", "sat_tariff_details_billing_v2"]},
+    {"id": "eh", "lane": "e", "kind": "sap", "badge": "HUB", "title": "Tariff", "sub": ["hub_tariff"], "alignWith": "bh"},
+    {"id": "m1", "lane": "f", "kind": "mv", "badge": "MASTER", "title": "One master per entity", "sub": ["bv_customer_master", "bv_contract_master", "bv_invoice_master", "bv_tariff_master", "bv_meter_master"]},
+    {"id": "m2", "lane": "f", "kind": "mv", "badge": "PIT", "title": "Point in time", "sub": ["pit_customer"]},
+    {"id": "m3", "lane": "f", "kind": "mv", "badge": "BRIDGE", "title": "Bridge", "sub": ["bridge_customer_contract"]}
+  ],
+  "edges": [
+    {"from": "as", "to": "ah", "style": "data"}, {"from": "ah", "to": "al", "style": "data"}, {"from": "al", "to": "bh", "style": "data"},
+    {"from": "bs", "to": "bh", "style": "data"}, {"from": "bh", "to": "bl", "style": "data"}, {"from": "bl", "to": "ch", "style": "data"},
+    {"from": "bl", "to": "dh", "style": "data"}, {"from": "ds", "to": "dh", "style": "data"}, {"from": "dh", "to": "dl", "style": "data"},
+    {"from": "dl", "to": "eh", "style": "data"}, {"from": "es", "to": "eh", "style": "data"}
+  ]
+}

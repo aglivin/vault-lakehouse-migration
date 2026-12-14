@@ -59,9 +59,11 @@ Hub, link and mart numbers measured on `snowflake_dev` after load date 2026-01-0
 
 One dbt project loads two warehouse lanes, Snowflake and Databricks. Airflow runs the loads. GitHub Actions checks and deploys them.
 
-![Platform architecture: generator, Snowflake and Databricks lanes, Airflow DAGs, GitHub Actions](docs/architecture-platform.drawio.svg)
+[![Platform: generator, Snowflake and Databricks lanes, marts and reconciliation](docs/diagrams/platform.svg)](docs/diagrams/platform.svg?raw=true)
 
-Editable source of all diagrams: [`docs/architecture.drawio`](docs/architecture.drawio).
+[![Airflow DAGs and GitHub Actions](docs/diagrams/jobs.svg)](docs/diagrams/jobs.svg?raw=true)
+
+Click a diagram to open it full size. Source of each picture: the JSON file next to it in [`docs/diagrams`](docs/diagrams).
 
 ## How data flows
 
@@ -70,26 +72,26 @@ Each layer is a folder of dbt models. The example models are real.
 ```mermaid
 flowchart LR
     LAND["<b>Landing</b><br/>CSV per<br/>load date"] --> RAWT["<b>raw</b><br/>crm_v1__<br/>customers"] --> STG["<b>staging</b><br/>stg_crm_v1__<br/>customers"] --> RV["<b>raw vault</b><br/>hub_customer<br/>sat_customer_*"] --> BV["<b>business vault</b><br/>bv_customer_master<br/>pit_customer"] --> MT["<b>marts</b><br/>fct_invoice_line<br/>dim_customer"] --> CONS["<b>consumers</b><br/>billing, sales<br/>tax, call centre"]
-    classDef raw fill:#f5e6d3,stroke:#92400e,color:#111827
-    classDef stg fill:#ffffff,stroke:#92400e,color:#111827
-    classDef hub fill:#dbeafe,stroke:#2563eb,color:#111827
-    classDef bv fill:#e5e7eb,stroke:#4b5563,color:#111827
-    classDef mart fill:#fde68a,stroke:#b45309,color:#111827
-    classDef user fill:#ffffff,stroke:#4b5563,color:#111827
+    classDef raw fill:#fcf4ee,stroke:#e08e5a,color:#1e2540
+    classDef stg fill:#f4f6f8,stroke:#90a0b4,color:#1e2540
+    classDef hub fill:#edf4fc,stroke:#4c8edf,color:#1e2540
+    classDef bv fill:#f0f2fc,stroke:#6d7cdf,color:#1e2540
+    classDef mart fill:#fdf8ec,stroke:#e7b643,color:#1e2540
+    classDef user fill:#f1f3f5,stroke:#76889e,color:#1e2540
     class LAND,RAWT raw
     class STG stg
     class RV hub
     class BV bv
     class MT mart
     class CONS user
-    linkStyle default stroke:#6b7280,stroke-width:2px
+    linkStyle default stroke:#8a93ad,stroke-width:2px
 ```
 
 ## Vault model
 
 Hubs hold business keys. Links hold relationships. Satellites hold history.
 
-![Vault model: hubs, links, satellites and business vault](docs/architecture-vault-model.drawio.svg)
+[![Vault model: hubs, links, satellites and business vault](docs/diagrams/vault-model.svg)](docs/diagrams/vault-model.svg?raw=true)
 
 More diagrams (source change, CI/CD, Airflow): [`docs/vault-model.md`](docs/vault-model.md).
 

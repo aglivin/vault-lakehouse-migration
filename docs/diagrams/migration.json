@@ -1,0 +1,17 @@
+{
+  "options": {"prefix": "vaultmigration", "title": "Source change and migration", "description": "Two changes, one after the other. The marts keep their columns and grain.", "legend": {"kinds": [["sap", "Sources"], ["pipe", "Both platforms"], ["gold", "Databricks"], ["ext", "Snowflake read-only"]]}},
+  "lanes": [
+    {"id": "t", "title": "TIMELINE", "sub": "load dates 2026"}
+  ],
+  "nodes": [
+    {"id": "a", "lane": "t", "kind": "sap", "badge": "PHASE 1", "title": "v1 sources", "sub": ["~01-01 to 01-03", "~Billing v1, CRM v1"], "w": 176},
+    {"id": "b", "lane": "t", "kind": "sap", "badge": "PHASE 1", "title": "v2 sources", "sub": ["~from 01-04", "~Billing v2, CRM v2"], "w": 176},
+    {"id": "c", "lane": "t", "kind": "pipe", "badge": "PHASE 2", "title": "Parallel run", "sub": ["~Snowflake and Databricks", "recon__table_stats"], "w": 176},
+    {"id": "d", "lane": "t", "kind": "gold", "badge": "PHASE 2", "title": "Cut-over", "sub": ["~consumers read Databricks"], "w": 176},
+    {"id": "e", "lane": "t", "kind": "ext", "badge": "PHASE 2", "title": "Rollback window", "sub": ["~Snowflake stays read-only"], "w": 176}
+  ],
+  "edges": [
+    {"from": "a", "to": "b", "style": "step"}, {"from": "b", "to": "c", "style": "step"}, {"from": "c", "to": "d", "style": "step"},
+    {"from": "d", "to": "e", "style": "step"}
+  ]
+}

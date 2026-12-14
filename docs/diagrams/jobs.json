@@ -1,0 +1,32 @@
+{
+  "options": {"prefix": "vaultjobs", "title": "Airflow and GitHub Actions", "description": "The ingest DAG triggers the transform DAG through an asset.", "legend": {"kinds": [["task", "Airflow task"], ["cron", "Airflow asset"], ["pipe", "dbt layer"], ["ok", "Tests"], ["gh", "GitHub Actions"]]}},
+  "lanes": [
+    {"id": "i", "title": "DAG VDWH_INGEST", "sub": "Airflow 3"},
+    {"id": "t", "title": "DAG VDWH_TRANSFORM", "sub": ""},
+    {"id": "c", "title": "GITHUB ACTIONS", "sub": "pull request and main"}
+  ],
+  "nodes": [
+    {"id": "l", "lane": "i", "kind": "task", "title": "load_raw", "sub": ["~copy into raw"], "w": 176},
+    {"id": "w", "lane": "i", "kind": "task", "title": "wait_for_idle_transform", "sub": ["~no parallel run"], "w": 176},
+    {"id": "p", "lane": "i", "kind": "task", "title": "publish_raw_landed", "sub": ["~sets load_date"], "w": 176},
+    {"id": "as", "lane": "i", "kind": "cron", "badge": "ASSET", "title": "vdwh/raw_landed", "sub": ["~starts the next DAG"], "w": 176},
+    {"id": "t1", "lane": "t", "kind": "task", "title": "resolve_load_date", "sub": ["~from the asset"], "w": 176, "dx": 140},
+    {"id": "t2", "lane": "t", "kind": "task", "title": "dbt_seed", "sub": ["~reference data"], "w": 176},
+    {"id": "t3", "lane": "t", "kind": "pipe", "badge": "DBT", "title": "staging", "sub": ["~dbt views"], "w": 176},
+    {"id": "t4", "lane": "t", "kind": "pipe", "badge": "DBT", "title": "raw_vault", "sub": ["~hubs, links, satellites"], "w": 176},
+    {"id": "t5", "lane": "t", "kind": "pipe", "badge": "DBT", "title": "business_vault", "sub": ["~masters, PIT"], "w": 176},
+    {"id": "t6", "lane": "t", "kind": "pipe", "badge": "DBT", "title": "marts", "sub": ["~facts, dimensions"], "w": 176},
+    {"id": "t7", "lane": "t", "kind": "ok", "badge": "TESTS", "title": "cross_layer_tests", "sub": ["~dbt tests"], "w": 176},
+    {"id": "c1", "lane": "c", "kind": "gh", "badge": "PR", "title": "checks", "sub": ["~sqlfluff, pytest, dbt parse"], "w": 176},
+    {"id": "c2", "lane": "c", "kind": "gh", "badge": "PR", "title": "dbt-slim", "sub": ["~changed models only"], "w": 176},
+    {"id": "c3", "lane": "c", "kind": "gh", "badge": "MAIN", "title": "deploy", "sub": ["~dbt build to prod"], "w": 176},
+    {"id": "c4", "lane": "c", "kind": "gh", "badge": "MAIN", "title": "dbt docs", "sub": ["~GitHub Pages"], "w": 176}
+  ],
+  "edges": [
+    {"from": "l", "to": "w", "style": "step"}, {"from": "w", "to": "p", "style": "step"}, {"from": "p", "to": "as", "style": "step"},
+    {"from": "as", "to": "t1", "style": "ctl"}, {"from": "t1", "to": "t2", "style": "step"}, {"from": "t2", "to": "t3", "style": "step"},
+    {"from": "t3", "to": "t4", "style": "step"}, {"from": "t4", "to": "t5", "style": "step"}, {"from": "t5", "to": "t6", "style": "step"},
+    {"from": "t6", "to": "t7", "style": "step"}, {"from": "c1", "to": "c2", "style": "step"}, {"from": "c2", "to": "c3", "style": "ctl"},
+    {"from": "c3", "to": "c4", "style": "step"}
+  ]
+}
